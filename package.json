@@ -1,0 +1,142 @@
+{
+  "name": "workflow-dispatch",
+  "displayName": "Workflow Dispatch",
+  "description": "One-click workflow_dispatch with smart input prompts and live run tracking. Complements the official GitHub Actions extension.",
+  "version": "1.0.2",
+  "publisher": "lolulo",
+  "license": "MIT",
+  "icon": "resources/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lolulo69/vscode-workflow-dispatch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lolulo69/vscode-workflow-dispatch/issues"
+  },
+  "homepage": "https://github.com/lolulo69/vscode-workflow-dispatch#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./out/extension.js",
+  "categories": [
+    "Other",
+    "SCM Providers"
+  ],
+  "keywords": [
+    "github",
+    "actions",
+    "workflow",
+    "workflow_dispatch",
+    "dispatch",
+    "trigger",
+    "deploy",
+    "ci",
+    "cd"
+  ],
+  "activationEvents": [
+    "onCommand:workflowDispatch.run",
+    "onCommand:workflowDispatch.runAcrossRepos",
+    "onCommand:workflowDispatch.recentRuns"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "workflowDispatch.run",
+        "title": "Workflow Dispatch: Run…",
+        "icon": {
+          "light": "resources/rocket-light.svg",
+          "dark": "resources/rocket-dark.svg"
+        }
+      },
+      {
+        "command": "workflowDispatch.runAcrossRepos",
+        "title": "Workflow Dispatch: Run across all workspace repos…"
+      },
+      {
+        "command": "workflowDispatch.recentRuns",
+        "title": "Workflow Dispatch: Recent runs"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "workflowDispatch.run",
+          "group": "navigation@99"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Workflow Dispatch",
+      "properties": {
+        "workflowDispatch.confirmInputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": { "type": "string", "description": "Input name to match" },
+              "value": { "type": "string", "description": "Input value that triggers the modal (case-insensitive)" }
+            },
+            "required": ["input", "value"]
+          },
+          "default": [],
+          "description": "Show a confirmation modal before dispatch when any (input, value) pair matches."
+        },
+        "workflowDispatch.workflows": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "description": "Optional per-repo allowlist of workflow filenames. Map of \"owner/repo\" → list of workflow filenames. Empty = show all dispatchable workflows."
+        },
+        "workflowDispatch.providers": {
+          "type": "object",
+          "default": {},
+          "description": "Custom value providers for inputs whose options aren't declared in the workflow YAML. Key format: \"owner/repo#workflow#input\" with \"*\" wildcards supported.",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "githubContents" },
+                  "repo": { "type": "string", "description": "owner/repo to read contents from" },
+                  "path": { "type": "string", "description": "Path inside the repo" },
+                  "filter": { "enum": ["directories", "files", "all"], "default": "directories" }
+                },
+                "required": ["type", "repo", "path"]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "enum" },
+                  "values": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["type", "values"]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -p . -w",
+    "package": "vsce package",
+    "install-local": "code --install-extension workflow-dispatch-1.0.2.vsix --force",
+    "publish": "vsce publish"
+  },
+  "dependencies": {
+    "yaml": "^2.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.4.0"
+  }
+}
